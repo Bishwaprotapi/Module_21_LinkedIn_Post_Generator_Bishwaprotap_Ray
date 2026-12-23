@@ -1,6 +1,6 @@
 # AI-Powered LinkedIn Post Generator
 
-A LangChain agent that writes a professional LinkedIn post from a **topic** and a **language**. A router agent classifies the topic as Tech or General and hands it over to the matching writer agent.
+A LangChain agent that writes a professional LinkedIn post from a **topic** and a **language** (English or Bangla). A router agent classifies the topic as Tech or General and hands it over to the matching writer agent.
 
 ## Setup
 
@@ -18,14 +18,14 @@ On macOS/Linux, use `python3 -m venv .venv`, `.venv/bin/python` and `cp`.
 
 ```powershell
 .venv\Scripts\python linkedin_agent.py                  # asks for topic and language, then publishes
-.venv\Scripts\python linkedin_agent.py --topic "Cloud Security" --language Spanish --no-post   # preview only
+.venv\Scripts\python linkedin_agent.py --topic "Cloud Security" --language Bangla --no-post   # preview only
 .venv\Scripts\python linkedin_agent.py --demo           # the two examples below, not published
 ```
 
 | Demo topic | Language | Expected route |
 |---|---|---|
 | AI in Healthcare | English | Tech Writer Agent |
-| Work-Life Balance | Bengali | General Writer Agent |
+| Work-Life Balance | Bangla | General Writer Agent |
 
 ## Publishing to LinkedIn
 
@@ -54,7 +54,7 @@ flowchart LR
     E --> F[LinkedIn post]
 ```
 
-1. **Input** - the user gives a topic and a language (language defaults to English).
+1. **Input** - the user gives a topic and a language (`English` or `Bangla`; `Bengali` is also accepted; defaults to English).
 2. **Router agent** - the LLM returns a structured `Route` with `category` (`Tech` or `General`) and a short `reason`.
 3. **Conditional handover** - `RunnableBranch` sends the same input to one writer agent.
 4. **Writer agent** - writes the post in the chosen language.

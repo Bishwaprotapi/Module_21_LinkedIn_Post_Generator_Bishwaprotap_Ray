@@ -17,9 +17,12 @@ import linkedin_publisher
 MODEL = "gemini-3.8-flash"
 FALLBACK_MODEL = "gemini-3.5-flash-lite"  # used if MODEL is overloaded
 
+# Accepted spelling (lowercase) -> language name given to the writer
+LANGUAGES = {"english": "English", "bangla": "Bangla", "bengali": "Bangla"}
+
 DEMO_EXAMPLES = [
     ("AI in Healthcare", "English"),
-    ("Work-Life Balance", "Bengali"),
+    ("Work-Life Balance", "Bangla"),
 ]
 
 
@@ -47,7 +50,7 @@ ROUTER_PROMPT = ChatPromptTemplate.from_messages(
 
 POST_RULES = (
     "Write one LinkedIn post about the user's topic.\n"
-    "- Write the entire post in {language}.\n"
+    "- Write the entire post in {language}, using its native script.\n"
     "- Write 2 to 4 short paragraphs separated by one blank line.\n"
     "- Keep the tone professional and engaging.\n"
     "- Make the last paragraph end with a thoughtful question or call-to-action.\n"
@@ -113,6 +116,14 @@ def generate(agent, topic: str, language: str) -> str:
     return result["post"]
 
 
+def parse_language(value: str) -> str:
+    """Return "English" or "Bangla"; an empty value means English."""
+    name = value.strip().lower() or "english"
+    if name not in LANGUAGES:
+        raise argparse.ArgumentTypeError(f"language must be English or Bangla, not {value!r}")
+    return LANGUAGES[name]
+
+
 def main() -> None:
     # Windows consoles may default to a legacy code page that cannot show Bengali.
     sys.stdin.reconfigure(encoding="utf-8")
@@ -120,7 +131,7 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="AI-powered LinkedIn post generator")
     parser.add_argument("--topic", help="post topic")
-    parser.add_argument("--language", help="post language, e.g. English, Bengali")
+    parser.add_argument("--language", type=parse_language, help="English or Bangla")
     parser.add_argument("--demo", action="store_true", help="run the two demo examples")
     parser.add_argument(
         "--post",
@@ -140,10 +151,15 @@ def main() -> None:
         examples = DEMO_EXAMPLES
     else:
         topic = (args.topic or input("Topic: ")).strip()
-        language = (args.language or input("Language [English]: ")).strip()
+        try:
+            language = args.language or parse_language(
+                input("Language (English/Bangla) [English]: ")
+            )
+        except argparse.ArgumentTypeError as error:
+            sys.exit(str(error))
         if not topic:
             sys.exit("Topic must not be empty.")
-        examples = [(topic, language or "English")]
+        examples = [(topic, language)]
 
     try:
         # Sign in first, so a LinkedIn problem shows up before any post is generated.
