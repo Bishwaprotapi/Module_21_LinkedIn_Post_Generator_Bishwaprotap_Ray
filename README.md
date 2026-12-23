@@ -17,9 +17,9 @@ On macOS/Linux, use `python3 -m venv .venv`, `.venv/bin/python` and `cp`.
 ## Usage
 
 ```powershell
-.venv\Scripts\python linkedin_agent.py                  # asks for topic and language
-.venv\Scripts\python linkedin_agent.py --topic "Cloud Security" --language Spanish
-.venv\Scripts\python linkedin_agent.py --demo           # the two examples below
+.venv\Scripts\python linkedin_agent.py                  # asks for topic and language, then publishes
+.venv\Scripts\python linkedin_agent.py --topic "Cloud Security" --language Spanish --no-post   # preview only
+.venv\Scripts\python linkedin_agent.py --demo           # the two examples below, not published
 ```
 
 | Demo topic | Language | Expected route |
@@ -27,9 +27,9 @@ On macOS/Linux, use `python3 -m venv .venv`, `.venv/bin/python` and `cp`.
 | AI in Healthcare | English | Tech Writer Agent |
 | Work-Life Balance | Bengali | General Writer Agent |
 
-## Publishing to LinkedIn (optional)
+## Publishing to LinkedIn
 
-`--post` publishes the generated post **publicly** on your profile as soon as it is written, with no review step. With `--demo --post`, both examples are published.
+By default the generated post is published **publicly** on your profile as soon as it is written, with no review step. Use `--no-post` to only generate it. `--demo` does not publish; with `--demo --post`, both examples are published.
 
 1. Create an app in the [LinkedIn Developer Portal](https://www.linkedin.com/developers/apps).
 2. On its **Products** tab, add **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**.
@@ -37,7 +37,7 @@ On macOS/Linux, use `python3 -m venv .venv`, `.venv/bin/python` and `cp`.
 4. Put the client ID, client secret and the same redirect URL in `.env`.
 
 ```powershell
-.venv\Scripts\python linkedin_agent.py --topic "AI in Healthcare" --language English --post
+.venv\Scripts\python linkedin_agent.py --topic "AI in Healthcare" --language English
 ```
 
 The first run opens a browser for sign-in. The token is saved in `.linkedin_token.json` (ignored by git) and reused until it expires, after about 60 days. The code is in `linkedin_publisher.py`.

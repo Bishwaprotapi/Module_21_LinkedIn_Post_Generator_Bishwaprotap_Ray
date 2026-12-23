@@ -123,9 +123,12 @@ def main() -> None:
     parser.add_argument("--language", help="post language, e.g. English, Bengali")
     parser.add_argument("--demo", action="store_true", help="run the two demo examples")
     parser.add_argument(
-        "--post", action="store_true", help="publish each generated post to LinkedIn"
+        "--post",
+        action=argparse.BooleanOptionalAction,
+        help="publish to LinkedIn (default: yes, except with --demo)",
     )
     args = parser.parse_args()
+    publish = not args.demo if args.post is None else args.post
 
     load_dotenv()
     if not os.getenv("GOOGLE_API_KEY"):
@@ -144,7 +147,7 @@ def main() -> None:
 
     try:
         # Sign in first, so a LinkedIn problem shows up before any post is generated.
-        session = linkedin_publisher.sign_in() if args.post else None
+        session = linkedin_publisher.sign_in() if publish else None
         for topic, language in examples:
             post = generate(agent, topic, language)
             if session:
